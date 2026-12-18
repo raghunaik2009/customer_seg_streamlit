@@ -1,0 +1,57 @@
+0. Why segmentation (about 1 min)
+"The bank has thousands of card customers and treats them almost the same. Different customers need different offers, limits and service."
+"Segmentation finds groups of customers who behave alike, so each group gets the right action."
+"It helps with revenue, retention and risk. We don't use age or gender, only behaviour from transactions and payments."
+"All data is synthetic, built on our real data model. I'll show the result first, then how we built it."
+1. Overview page (about 1.5 min)
+Top numbers: "We have 6,300 accounts and we segmented 5,993. The rest are new or closed accounts with too little history. We keep them and tag them instead of forcing them into a group."
+Bar chart: "Six segments, from High-Value Luxury Spenders to Everyday and Cash Users. The biggest is Everyday and Cash Users, so there are no tiny groups."
+Radar chart: "Each line is a segment's fingerprint. The scale is percentile rank, not a share. A value near 1 means the segment is among the highest on that feature. Each segment has a different shape, so they are really different."
+Mean confidence: "The model is a Gaussian mixture, so every account gets a probability. That is why we chose it."
+2. Risk and trend overlays (about 1 min)
+"Risk is not the same as lifestyle. A traveller and a shopper can both be revolvers. So we kept risk out of the clustering and show it as flags: Revolver, Declining, Delinquent, Dormant and New."
+Point to the brightest cells and say what they mean for the business. For example: "Segment X has the highest revolver share, so it is a candidate for a repayment offer."
+"Segments tell us who the customer is. Overlays tell us what to be careful about."
+3. Segment explorer (about 1.5 min)
+
+Pick one segment, for example Travel-Oriented.
+
+"Radar and median table: the typical account in real numbers, such as median spend, foreign share and ticket size."
+"Top merchants make it concrete and recognisable."
+Next best actions: "The LLM suggests 2 or 3 actions for the whole segment. It can only choose from a fixed product list and uses computed facts. A person decides."
+4. Customer 360 (about 2 min)
+
+Use three prepared accounts: a clear member, a borderline one and a flagged one. Show one in detail, then the others briefly.
+
+Header: "Segment, confidence, second most likely segment and flags."
+Probability bar: "A borderline account has two high bars. A hard clustering would hide that."
+Why this segment? "SHAP reasons from a surrogate random forest. It copies the model about 92 to 93% of the time, so the reasons are a good approximation."
+Customer analysis: "One LLM call gives the sub-group, a short summary and the reason. The LLM sees only computed facts, with no names, age, IDs or raw transactions."
+Next best action: "Examples: a Gold card with high spend gets a tier upgrade. A frequent traveller without insurance gets travel insurance. A delinquent account only gets a service contact, never a sales offer."
+Category chart: "This account against its segment average."
+5. Micro-segments (about 1 min)
+"Inside each segment we split again with a local model, with 2 sub-groups per segment."
+"Statistics find the groups. The LLM only names and describes them, so it cannot invent groups."
+"We are honest about quality. Some splits are clear and some are weak, and weak ones are labelled 'leans towards ...'."
+6. Bridge to the method (about 2.5 min)
+
+Say: "Now I'll show how we built this."
+
+Data: "7 tables in the original model, 1.27 million transactions, 123 merchant categories. We built it by simulating behaviour first. Poisson models how many purchases happen each month, and log-normal models the ticket sizes. A verifier ran 74 checks. A hidden truth file was used only to validate at the end, never to train."
+EDA and features: "Quality checks, then 16 behaviour features, mostly shares. Overlays were separated on purpose. Train and test were split by customer to avoid leakage."
+Model: "Winsorise, Yeo-Johnson, standardise, then PCA at 95% variance. We compared K-Means and four GMM types for k from 3 to 10 on silhouette, BIC, held-out likelihood and stability, with a written rule. No single metric decides."
+Honest decision: "The rule slightly preferred k = 7. We chose GMM tied with k = 6 to match the six business personas. It is a project decision, and it is documented."
+Result: "On test, mean probability is about 0.93, and the labels agree moderately with the hidden truth, which is realistic."
+Close (about 20 sec)
+
+"We can segment customers, explain why, tag risk, and suggest next actions, all with a clear method. With real data we would re-run the same pipeline. Limits: synthetic data, an invented product list, and LLM text that a person reviews."
+
+If you only have 5 minutes
+
+Keep sections 0, 1, 4 and a 60-second version of section 6. Mention the segment explorer, overlays and micro-segments in a sentence each.
+
+Likely questions
+Why GMM? "We need probabilities. K-Means is the reference."
+Why k = 6? "It matches the business personas. The rule gave 7, and the difference is small."
+Is the LLM safe? "It sees only computed facts and chooses from a fixed list. A wrong answer becomes 'unclear' or 'none'."
+Is it real data? "No. It is synthetic, so the method matters more than the exact numbers."
